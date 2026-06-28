@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>생활 속 거울과 렌즈 알아보기</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  background: #f0f4fb;
+  color: #1a2640;
+  min-height: 100vh;
+}
+
+.hero {
+  background: linear-gradient(135deg, #1565c0 0%, #0288d1 60%, #00897b 100%);
+  color: white;
+  padding: 44px 24px 36px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 20px;
+  font-size: 13px;
+  padding: 4px 16px;
+  margin-bottom: 14px;
+}
+.hero h1 { font-size: 30px; font-weight: 700; margin-bottom: 10px; line-height: 1.35; }
+.hero p  { font-size: 14px; opacity: 0.85; margin-bottom: 24px; }
+.hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.hero-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.55);
+  color: white;
+  padding: 9px 20px;
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.hero-btn:hover { background: rgba(255,255,255,0.3); }
+
+.tab-bar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px 20px 0;
+}
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 22px;
+  border-radius: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid #dce4f5;
+  background: white;
+  color: #5c6b85;
+  transition: all 0.18s;
+}
+.tab-btn.active { background: #1565c0; color: white; border-color: #1565c0; }
+.cnt {
+  background: #eef2fb;
+  color: #1565c0;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+.tab-btn.active .cnt { background: rgba(255,255,255,0.25); color: white; }
+
+.intro-wrap { max-width: 780px; margin: 20px auto 0; padding: 0 20px; }
+.intro-box {
+  background: white;
+  border-left: 4px solid #1565c0;
+  border-radius: 0 10px 10px 0;
+  padding: 13px 16px;
+  font-size: 14px;
+  color: #2c3e5a;
+  line-height: 1.75;
+}
+.intro-box.lens { border-left-color: #00897b; }
+
+.grid-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 18px 20px 48px;
+}
+.grid-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a99b3;
+  letter-spacing: 0.4px;
+  margin-bottom: 14px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* CARD */
+.card {
+  background: white;
+  border-radius: 12px;
+  border: 1.5px solid #e2eaf8;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(21,101,192,0.13);
+  border-color: #90b8e8;
+}
+.card.open { border-color: #1565c0; box-shadow: 0 4px 14px rgba(21,101,192,0.16); }
+.card.open.lens-card { border-color: #00897b; }
+
+/* 이미지 영역 — 고정 높이 + object-fit:cover로 비율 맞춤 */
+.card-img-wrap {
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #dce8f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-img-wrap.lens-bg { background: #d4ede8; }
+
+.card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+/* placeholder: 이미지 없을 때 */
+.img-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #7a93be;
+  width: 100%;
+  height: 100%;
+}
+.ph-icon { font-size: 32px; opacity: 0.45; display: block; }
+
+.card-header {
+  padding: 11px 13px 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a2640;
+  flex: 1;
+  min-width: 0;
+}
+.tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tag.m { background: #e8f0fe; color: #1565c0; }
+.tag.l { background: #e0f2f0; color: #00796b; }
+
+.arrow {
+  font-size: 14px;
+  color: #b0bfd4;
+  flex-shrink: 0;
+  transition: transform 0.25s;
+  line-height: 1;
+}
+.card.open .arrow { transform: rotate(180deg); color: #1565c0; }
+.card.open.lens-card .arrow { color: #00897b; }
+
+.card-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.32s ease;
+  flex-shrink: 0;
+}
+.card-detail.show { max-height: 260px; }
+.detail-inner {
+  border-top: 1.5px solid #eef3fb;
+  padding: 11px 13px 13px;
+}
+.lens-card .detail-inner { border-top-color: #e0f2f0; }
+
+.d-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #3a4f6e;
+  margin-bottom: 7px;
+}
+.d-row:last-child { margin-bottom: 0; }
+.d-icon { flex-shrink: 0; margin-top: 1px; font-size: 13px; }
+.d-lbl {
+  font-weight: 700;
+  color: #1565c0;
+  flex-shrink: 0;
+  min-width: 40px;
+}
+.lens-card .d-lbl { color: #00796b; }
+
+.sec { display: none; }
+.sec.on { display: block; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 11px;
+  color: #9aabca;
+  border-top: 1px solid #dce6f5;
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">5학년 과학 · 빛의 성질</div>
+  <h1>생활 속 거울과 렌즈<br>알아보기</h1>
+  <p>카드를 클릭하면 어떤 성질을 이용하는지 알 수 있어요!</p>
+  <div class="hero-btns">
+    <a class="hero-btn" href="#" onclick="showTab('m');return false;">🪞 거울을 이용한 도구 9가지</a>
+    <a class="hero-btn" href="#" onclick="showTab('l');return false;">🔍 렌즈를 이용한 도구 9가지</a>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tb-m" onclick="showTab('m')">🪞 거울 <span class="cnt">9</span></button>
+  <button class="tab-btn" id="tb-l" onclick="showTab('l')">🔍 렌즈 <span class="cnt">9</span></button>
+</div>
+
+<!-- ===== 거울 ===== -->
+<div class="sec on" id="sec-m">
+  <div class="intro-wrap">
+    <div class="intro-box">
+      <strong>거울</strong>은 빛을 <strong>반사</strong>하는 성질을 이용한 도구예요. 빛이 거울 면에 닿으면 튕겨 나오면서 물체의 모습을 볼 수 있게 해 줍니다.
+    </div>
+  </div>
+  <div class="grid-wrap">
+    <div class="grid-label">▸ 거울을 이용한 도구들</div>
+    <div class="cards-grid">
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/road-mirror.png" alt="도로용 반사 거울" onerror="showPh(this,'🔄','도로용 반사 거울')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">도로용 반사 거울</span>
+          <span class="tag m">볼록 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 <strong>꺾인 도로</strong>에 차나 사람이 오는지 쉽게 확인할 수 있다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/toillet-mirror.png" alt="화장실 거울" onerror="showPh(this,'🪞','화장실 거울')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">화장실 거울</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 <strong>우리 얼굴</strong>을 볼 수 있게 해 준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/side-mirror.png" alt="자동차 사이드 미러" onerror="showPh(this,'🚗','자동차 사이드 미러')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">자동차 사이드 미러</span>
+          <span class="tag m">볼록 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 자동차 <strong>뒤쪽 상황</strong>을 볼 수 있게 해 준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/elevator-mirror.png" alt="엘리베이터 거울" onerror="showPh(this,'🛗','엘리베이터 거울')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">엘리베이터 거울</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 기다리는 동안 <strong>자신의 모습</strong>을 볼 수 있게 해 준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/full body mirror.png" alt="전신 거울" onerror="showPh(this,'🧍','전신 거울')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">전신 거울</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 <strong>온몸의 모습</strong>을 한눈에 볼 수 있게 해 준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/dental-mirror.png" alt="치과 거울" onerror="showPh(this,'🦷','치과 거울(치경)')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">치과 거울(치경)</span>
+          <span class="tag m">오목 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 <strong>입 안의 모습</strong>을 볼 수 있게 해 주어 치료를 도와준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/mirror maze.png" alt="거울 미로" onerror="showPh(this,'🏛️','거울 미로')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">거울 미로</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>빛을 반사하여 여러 방향에 있는 모습이 보이게 만들어 <strong>길을 찾기 어렵게</strong> 한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/periscope.png" alt="잠망경" onerror="showPh(this,'🔭','잠망경')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">잠망경</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>거울의 반사 성질을 이용하여 높은 곳이나 <strong>장애물 너머</strong>에 있는 물체를 관찰할 때 사용한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card" onclick="tog(this)">
+        <div class="card-img-wrap">
+          <img src="images/shoe mirror.png" alt="신발 거울" onerror="showPh(this,'👟','신발 거울')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">신발 거울</span>
+          <span class="tag m">평면 거울</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>반사</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>허리를 굽히지 않고도 <strong>신은 신발의 모습</strong>을 확인하는 데 사용한다.</span></div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== 렌즈 ===== -->
+<div class="sec" id="sec-l">
+  <div class="intro-wrap">
+    <div class="intro-box lens">
+      <strong>렌즈</strong>는 빛을 <strong>굴절</strong>시키는 성질을 이용한 도구예요. 볼록 렌즈는 빛을 모아 물체를 크게 보이게 하고, 오목 렌즈는 빛을 퍼뜨려 멀리 있는 물체를 잘 보이게 합니다.
+    </div>
+  </div>
+  <div class="grid-wrap">
+    <div class="grid-label">▸ 렌즈를 이용한 도구들</div>
+    <div class="cards-grid">
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/glasses.png" alt="안경" onerror="showPh(this,'👓','안경')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">안경</span>
+          <span class="tag l">볼록/오목 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>렌즈를 이용하여 <strong>가까이 있는</strong> 물체를 잘 보이게 하거나, <strong>멀리 있는</strong> 물체를 잘 보이게 한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/magnifying glass.png" alt="돋보기" onerror="showPh(this,'🔍','돋보기')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">돋보기</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>볼록 렌즈를 이용하여 작은 물체를 크게 <strong>확대</strong>하여 관찰할 때 사용한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/microscope.png" alt="현미경" onerror="showPh(this,'🔬','현미경')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">현미경</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>눈으로 보기 힘든 아주 작은 물체를 크게 <strong>확대</strong>하여 자세히 <strong>관찰</strong>한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/telescope.png" alt="망원경" onerror="showPh(this,'🌌','망원경')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">망원경</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>렌즈를 이용하여 아주 <strong>멀리 떨어져 있는</strong> 물체를 크고 뚜렷하게 <strong>관찰</strong>한다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/camera.png" alt="카메라" onerror="showPh(this,'📷','카메라')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">카메라</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>렌즈로 <strong>빛을 모아</strong> 원하는 장면을 <strong>선명하게</strong> 기록하여 보여준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/vr-box.png" alt="VR 박스" onerror="showPh(this,'🥽','VR 박스')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">VR 박스</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>볼록 렌즈로 화면을 확대하여 <strong>가상 공간</strong>에 실제로 있는 듯한 느낌을 준다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/headlamp.png" alt="자동차 전조등 렌즈" onerror="showPh(this,'🚗','자동차 전조등 렌즈')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">자동차 전조등 렌즈</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>전구에서 발생한 <strong>빛을 모아</strong> 앞길을 <strong>멀리까지</strong> 비춘다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <img src="images/Surgical loupe.png" alt="수술용 확대경" onerror="showPh(this,'🏥','수술용 확대경')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">수술용 확대경</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>미세한 혈관이나 조직을 <strong>확대</strong>하여 수술을 <strong>정밀하게</strong> 하도록 돕는다.</span></div>
+        </div></div>
+      </div>
+
+      <div class="card lens-card" onclick="tog(this)">
+        <div class="card-img-wrap lens-bg">
+          <!-- 파일 목록에 빔프로젝터가 없어 두 가지 이름 모두 시도 -->
+          <img src="images/projector.png" alt="빔프로젝터" onerror="this.src='beam projector.png'" onerror="showPh(this,'📽️','빔프로젝터')">
+        </div>
+        <div class="card-header">
+          <span class="card-name">빔프로젝터</span>
+          <span class="tag l">볼록 렌즈</span>
+          <span class="arrow">▾</span>
+        </div>
+        <div class="card-detail"><div class="detail-inner">
+          <div class="d-row"><span class="d-icon">💡</span><span class="d-lbl">성질</span><span>빛의 <strong>굴절</strong></span></div>
+          <div class="d-row"><span class="d-icon">📌</span><span class="d-lbl">쓰임새</span><span>볼록 렌즈를 이용하여 작은 이미지를 <strong>확대</strong>시켜 큰 화면에 보여준다.</span></div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>선산초등학교 · 5학년 과학 · 빛의 성질 단원 조사학습 자료</footer>
+
+<script>
+function tog(card) {
+  var detail = card.querySelector('.card-detail');
+  var open = card.classList.contains('open');
+  card.classList.toggle('open', !open);
+  detail.classList.toggle('show', !open);
+}
+function showTab(t) {
+  document.getElementById('sec-m').classList.toggle('on', t==='m');
+  document.getElementById('sec-l').classList.toggle('on', t==='l');
+  document.getElementById('tb-m').classList.toggle('active', t==='m');
+  document.getElementById('tb-l').classList.toggle('active', t==='l');
+}
+function showPh(img, icon, name) {
+  var wrap = img.parentNode;
+  img.style.display = 'none';
+  var ph = document.createElement('div');
+  ph.className = 'img-ph';
+  ph.innerHTML = '<span class="ph-icon">' + icon + '</span>' + name;
+  wrap.appendChild(ph);
+}
+</script>
+</body>
+</html>
